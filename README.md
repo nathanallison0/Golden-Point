@@ -9,15 +9,16 @@ A game engine using the graphics library SDL3 with a raycasting algorithm to sim
 - Textures for the walls, floor, and ceiling, including a sky texture
 - A terminal for debugging where the user can make save states and change variables during runtime
 
-## Planned features:
-- A dynamic lighting system designed for the grid layout of the project
-- Enemies that target the player and can be defeated
-- An example game made within the engine
+## In the works:
+- A GUI system similar to HTML
+- Networked play
+- GPU shaders
 
-## Main files:
-- [Main project file](realRaycast/realRaycast.c)
-- [Raycasting algorithm](realRaycast/raycasts.h)
-- [Custom terminal creation](DebugTerminal/DebugTerminal.h)
+## Significant files and modules:
+- [Main project file](realRaycast/src/engine.c)
+- [Raycasting algorithm](realRaycast/src/raycasts.c)
+- [Pathfinding](realRaycast/src/pathfind.c)
+- [GUI](GUI/src)
 
 **First person view:**\
 <img src="media/fpv.png" width="640">
