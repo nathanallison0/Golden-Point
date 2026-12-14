@@ -1,8 +1,7 @@
 #ifndef _GPOINT_BASICFONT_H_
 #define _GPOINT_BASICFONT_H_
 
-#include "../../../SDL/start/include/SDL3Start.h"
-#include "../include/BasicFont.h"
+#include <SDL3Start.h>
 
 #define BF_CHAR_WIDTH 5
 #define BF_CHAR_HEIGHT 5

@@ -1,6 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
-#include "../../../SDL/start/include/SDL3Start.h"
+#include <SDL3Start.h>
 #include "../include/BasicFont.h"
 
 #define BF_NUM_CHARS 49
