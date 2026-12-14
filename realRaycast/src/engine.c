@@ -9,7 +9,6 @@
 #include <linkedList.h>
 #include <textures.h>
 #include <images.h>
-#include <imagesRaw.h>
 #include <sprites.h>
 #include <map.h>
 #include <raycasts.h>
@@ -336,7 +335,7 @@ float player_height_y_offset(float height) {
 }
 
 float project(float distance) {
-    return WINDOW_HEIGHT / (distance / fp_scale);
+    return WINDOW_HEIGHT * (fp_scale / distance);
 }
 
 #define get_horiz_texture(x, y) horiz_textures   [(int) (y) / GRID_SPACING][(int) (x) / GRID_SPACING]

@@ -1,12 +1,12 @@
 #include <stdlib.h>
 
 typedef struct {
-    char* prefix;
+    char *prefix;
     void (*handler)(int, char **);
 } DT_Command;
 
 typedef struct {
-    const DT_Command* commands;
+    const DT_Command *commands;
     size_t num_commands;
 } DT_Interpreter;
 

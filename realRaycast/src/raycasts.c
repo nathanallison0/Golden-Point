@@ -24,7 +24,6 @@ void raycast_vars(float x, float y, float angle, raycast_info *v) {
     float alpha = angle - (quadrant == 1 ? 0 : (quadrant == 2 ? PI_2 : (quadrant == 3 ? PI : PI + PI_2)));
     float tan_alpha = tanf(alpha);
     if (quadrant == 1) {
-        alpha = angle;
         c_hy = ceilf(y / GRID_SPACING);
         c_hx = ((c_hy * GRID_SPACING - y) / tan_alpha) + x;
         d_hx = GRID_SPACING / tan_alpha;
@@ -34,17 +33,15 @@ void raycast_vars(float x, float y, float angle, raycast_info *v) {
         d_vx = 1;
         d_vy = tan_alpha * (d_vx * GRID_SPACING);
     } else if (quadrant == 2) {
-        alpha = angle - (PI_2);
         c_hy = ceilf(y / GRID_SPACING);
         c_hx = tan_alpha * (y - (c_hy * GRID_SPACING)) + x;
         d_hy = 1;
-        d_hx = -GRID_SPACING * tan(alpha);
+        d_hx = -GRID_SPACING * tan_alpha;
         c_vx = (int) (x / GRID_SPACING);
         c_vy = y + ((x - (c_vx * GRID_SPACING)) / tan_alpha);
         d_vx = -1;
         d_vy = GRID_SPACING / tan_alpha;
     } else if (quadrant == 3) {
-        alpha = angle - PI;
         c_hy = (int) (y / GRID_SPACING);
         c_hx = x + ((c_hy * GRID_SPACING) - y) / tan_alpha;
         d_hy = -1;
@@ -54,11 +51,10 @@ void raycast_vars(float x, float y, float angle, raycast_info *v) {
         d_vx = -1;
         d_vy = -GRID_SPACING * tan_alpha;
     } else {
-        alpha = angle - (PI + (PI_2));
         c_hy = (int) (y / GRID_SPACING);
         c_hx = x - tan_alpha * ((c_hy * GRID_SPACING) - y);
         d_hy = -1;
-        d_hx = GRID_SPACING * tan(alpha);
+        d_hx = GRID_SPACING * tan_alpha;
         c_vx = (int) (x / GRID_SPACING) + 1;
         c_vy = y - ((c_vx * GRID_SPACING) - x) / tan_alpha;
         d_vx = 1;
