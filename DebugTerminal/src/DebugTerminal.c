@@ -1,5 +1,6 @@
 #include "DebugTerminal.h"
 #include <string.h>
+#include <portable.h>
 #include <stdio.h>
 #include <stdarg.h>
 
@@ -26,7 +27,7 @@ void DT_ClearConsole(void) {
 }
 
 void DT_ConsolePrint(char *text) {
-    strlcat(console_text, text, sizeof(console_text));
+    portable_strlcat(console_text, text, sizeof(console_text));
 }
 
 void DT_ConsolePrintln(char *text) {
@@ -40,7 +41,7 @@ void DT_ConsolePrintf(const char *format, ...) {
     char *final = NULL;
 
     // Combine format and arguments
-    vasprintf(&final, format, args);
+    portable_vasprintf(&final, format, args);
 
     if (final) {
         DT_ConsolePrint(final);
@@ -62,7 +63,7 @@ const DT_Command *DT_GetCommandByPrefix(DT_Interpreter *interpreter, char *prefi
 int DT_InterpretCommand(DT_Interpreter *interpreter, char *text) {
     // Make a copy of the text for editing
     char command_text[strlen(text) + 1];
-    strlcpy(command_text, text, sizeof(command_text));
+    portable_strlcpy(command_text, text, sizeof(command_text));
 
     // Find first occurrence of a space character
     char *first_space_loc = strchr(command_text, ' ');

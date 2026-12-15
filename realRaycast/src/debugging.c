@@ -9,6 +9,7 @@
 #include <engine.h>
 #include <constants.h>
 #include <SaveSTates.h>
+#include <portable.h>
 
 const rgb DG_COLORS[] = {
     C_WHITE,
@@ -275,7 +276,7 @@ void CMD_run(int num_args, char **args) {
         // If name matches, execute each line of the file
         if (strcmp(entry->d_name, args[0]) == 0) {
             char *path;
-            asprintf(&path, CMD_DIR_NAME "%s", args[0]);
+            portable_asprintf(&path, CMD_DIR_NAME "%s", args[0]);
             FILE *f = fopen(path, "r");
             free(path);
 

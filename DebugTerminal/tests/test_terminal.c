@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
-#include "DebugTerminal.h"
+#include <DebugTerminal.h>
+#include <portable.h>
 
 void CMD_echo(int num_args, char** args) {
     if (num_args != 1) {
@@ -47,6 +48,8 @@ void CMD_math(int num_args, char** args) {
 }
 
 int main() {
+    puts("running again");
+    fflush(stdout);
     const DT_Command commands[] = {
         {"echo", *CMD_echo},
         {"math", *CMD_math}
@@ -59,7 +62,7 @@ int main() {
     while (1) {
         printf(" >> ");
 
-        command_len = getline(&user_command, &command_len, stdin);
+        command_len = portable_getline(&user_command, &command_len, stdin);
         user_command[command_len - 1] = '\0';
 
         if (strcmp(user_command, "quit") == 0) {

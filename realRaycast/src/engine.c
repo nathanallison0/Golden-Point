@@ -1,7 +1,6 @@
 #include <engine.h>
 #include <math.h>
 #include <string.h>
-#include <dirent.h>
 #include <time.h>
 #include <SDL3Start.h>
 #include <constants.h>
@@ -20,6 +19,7 @@
 #include <DebugTerminal.h>
 #include <pathfind.h>
 #include <BasicFont.h>
+#include <portable.h>
 
 // Web integration
 #if __EMSCRIPTEN__
@@ -696,21 +696,27 @@ void process_input(void) {
             sound_play_static(sound_laser, 0.25f);
 
             // Attract enemies
+            puts("attracting enemies");
             for (mobj *o = get_mobj_head(); o; o = o->next) {
+                printf("mobj %p\n", o);
                 if (o->type == MOBJ_SMART_ENEMY) {
                     // Only check sound travel if they are within the distance radius
                     // and are not already attacking
                     float sound_dist;
+                    #define check(msg) (puts(#msg) >= 0)
                     if (
-                        ((smart_enemy_extra *) o->extra)->state != SES_ATTACK &&
-                        point_dist(player->x, player->y, o->x, o->y) < SOUND_TRAVEL_DIST &&
-                        pathfind_dist(player->x, player->y, o->x, o->y, &sound_dist) &&
+                        ((smart_enemy_extra *) o->extra)->state != SES_ATTACK && check(state) &&
+                        point_dist(player->x, player->y, o->x, o->y) < SOUND_TRAVEL_DIST && check(dist) &&
+                        pathfind_dist(player->x, player->y, o->x, o->y, &sound_dist) && check(path) &&
                         sound_dist <= SOUND_TRAVEL_DIST
                     ) {
+                        puts("making enemy check");
                         smart_enemy_check_coords(o, player->x, player->y);
                     }
+                    puts("through if statement");
                 }
             }
+            puts("searched all enemies");
         }
 
         // Door opening and closing
@@ -1472,7 +1478,7 @@ void render(void) {
 
             // On-screen mouse coords
             char *coords_text;
-            asprintf(
+            portable_asprintf(
                 &coords_text,
                 "(%d,%d) %s",
                 (int) grid_mouse_x / GRID_SPACING,
@@ -1496,21 +1502,6 @@ void render(void) {
                 }
 
                 free(points);
-
-                // Label spaces by distance
-                /* for (p_space *s = p_open_head; s; s = s->next) {
-                    char *text;
-                    asprintf(&text, "%u", s->dist_total);
-                    g_draw_text_rgb(text, s->x * GRID_SPACING, s->y * GRID_SPACING, 2, -1, C_RED);
-                    free(text);
-                }
-
-                for (p_space *s = p_closed_head; s; s = s->next) {
-                    char *text;
-                    asprintf(&text, "%u", s->dist_total);
-                    g_draw_text_rgb(text, s->x * GRID_SPACING, s->y * GRID_SPACING, 2, -1, C_BLUE);
-                    free(text);
-                } */
             }
         }
 
@@ -1529,7 +1520,7 @@ void render(void) {
     if (show_fps && view != VIEW_TERMINAL) {
         #define FPS_READOUT_SIZE 5
         char *fps_text;
-        asprintf(&fps_text, "fps %f", 1 / delta_time);
+        portable_asprintf(&fps_text, "fps %f", 1 / delta_time);
         BF_DrawText(fps_text, 0, 0, FPS_READOUT_SIZE, -1, A_WHITE, FALSE);
         free(fps_text);
     }

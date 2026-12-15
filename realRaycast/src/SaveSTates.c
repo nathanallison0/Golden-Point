@@ -1,8 +1,6 @@
 #include <SaveSTates.h>
 #include <stdio.h>
-#include <float.h>
-#include <SDL3Start.h>
-
+#include <portable.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,7 +35,7 @@ int SST_AddState(float player_x, float player_y, float player_rot) {
         // Write player x, y, and rotation to new line in file
         if (f) {
             char* state_str;
-            asprintf(&state_str, "%f %f %f", player_x, player_y, player_rot);
+            portable_asprintf(&state_str, "%f %f %f", player_x, player_y, player_rot);
             fprintf(f, "%s\n", state_str);
             free(state_str);
         } else {

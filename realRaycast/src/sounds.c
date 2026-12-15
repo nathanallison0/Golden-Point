@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <dirent.h>
 #include <engine.h>
+#include <portable.h>
+#include <sys/stat.h>
 
 MIX_Mixer *audio_mixer;
 MIX_Track **tracks_to_destroy = NULL;
@@ -17,19 +19,32 @@ void import_sounds(void) {
     if (sound_dir) {
         struct dirent *entry;
         while ((entry = readdir(sound_dir))) {
-            // Don't handle . and ..
-            if (entry->d_type != DT_DIR) {
+            // Get full relative path to the file
+            char *relpath;
+            portable_asprintf(&relpath, SOUND_DIR "/%s", entry->d_name);
+            if (relpath == NULL) {
+                fprintf(stderr, "Could not get relative path to file: %s\n", entry->d_name);
+                continue;
+            }
+
+            struct stat file_stat;
+            if (stat(relpath, &file_stat) == -1) {
+                fprintf(stderr, "Could not get stat of file %s: ", relpath);
+                perror(NULL);
+                continue;
+            }
+
+            if (file_stat.st_mode != S_IFDIR) {
                 num_sounds++;
                 sounds = realloc(sounds, num_sounds * sizeof(MIX_Audio *));
 
-                // Construct rel path to file
-                char *path;
-                asprintf(&path, SOUND_DIR "/%s", entry->d_name);
-
                 // Load sound
-                sounds[num_sounds - 1] = MIX_LoadAudio(audio_mixer, path, false);
-                free(path);
+                sounds[num_sounds - 1] = MIX_LoadAudio(audio_mixer, relpath, false);
+            } else {
+                fprintf(stderr, "Not a sound file: %s\n", relpath);
             }
+
+            free(relpath);
         }
         closedir(sound_dir);
     } else {
