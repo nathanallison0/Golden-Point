@@ -1,6 +1,8 @@
 #ifndef _GPOINT_LLIST_H_
 #define _GPOINT_LLIST_H_
 
+#include <stdlib.h>
+
 #define __linked_list_init__(typename, attributes) \
 typedef struct typename {struct typename* next; attributes; } typename;
 
@@ -75,6 +77,8 @@ typename *typename##_create creator_arguments { \
     typename *item = (typename *) malloc(sizeof(*item)); \
     if (item) { \
         set_attrs; \
+        item->next = NULL; \
+        item->prev = NULL; \
     } \
     return item; \
 }

@@ -604,7 +604,9 @@ void process_input(void) {
                 if (event.button.button == SDL_BUTTON_LEFT) mouse.left = TRUE;
                 break;
             case SDL_EVENT_MOUSE_WHEEL:
-                zoom_grid_cam_center(-event.wheel.y * grid_cam_zoom_incr);
+                if (view == VIEW_GRID) {
+                    zoom_grid_cam_center(-event.wheel.y * grid_cam_zoom_incr);
+                }
                 break;
             case SDL_EVENT_MOUSE_MOTION:
                 mouse.x = event.motion.x;
@@ -677,6 +679,13 @@ void process_input(void) {
         if (key_just_pressed(MINUS) && aa_level > 1) {
             aa_level--;
         }
+
+        if (key_just_pressed(MINUS) && view == VIEW_GRID) {
+            zoom_grid_cam_center(-0.05);
+        }
+        if (key_just_pressed(EQUALS) && view == VIEW_GRID) {
+            zoom_grid_cam_center(0.05);
+        }
         
         // Shots
         if (
@@ -696,27 +705,23 @@ void process_input(void) {
             sound_play_static(sound_laser, 0.25f);
 
             // Attract enemies
-            puts("attracting enemies");
-            for (mobj *o = get_mobj_head(); o; o = o->next) {
-                printf("mobj %p\n", o);
-                if (o->type == MOBJ_SMART_ENEMY) {
-                    // Only check sound travel if they are within the distance radius
-                    // and are not already attacking
-                    float sound_dist;
-                    #define check(msg) (puts(#msg) >= 0)
-                    if (
-                        ((smart_enemy_extra *) o->extra)->state != SES_ATTACK && check(state) &&
-                        point_dist(player->x, player->y, o->x, o->y) < SOUND_TRAVEL_DIST && check(dist) &&
-                        pathfind_dist(player->x, player->y, o->x, o->y, &sound_dist) && check(path) &&
-                        sound_dist <= SOUND_TRAVEL_DIST
-                    ) {
-                        puts("making enemy check");
-                        smart_enemy_check_coords(o, player->x, player->y);
+            if (do_enemies) {
+                for (mobj *o = get_mobj_head(); o; o = o->next) {
+                    if (o->type == MOBJ_SMART_ENEMY) {
+                        // Only check sound travel if they are within the distance radius
+                        // and are not already attacking
+                        float sound_dist;
+                        if (
+                            ((smart_enemy_extra *) o->extra)->state != SES_ATTACK &&
+                            point_dist(player->x, player->y, o->x, o->y) < SOUND_TRAVEL_DIST &&
+                            pathfind_dist(player->x, player->y, o->x, o->y, &sound_dist) &&
+                            sound_dist <= SOUND_TRAVEL_DIST
+                        ) {
+                            smart_enemy_check_coords(o, player->x, player->y);
+                        }
                     }
-                    puts("through if statement");
                 }
             }
-            puts("searched all enemies");
         }
 
         // Door opening and closing

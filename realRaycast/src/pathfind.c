@@ -214,6 +214,10 @@ float *pathfind(int start_x, int start_y, int end_x, int end_y, int *num_points)
         NULL, // not applicable
         0, p_heuristic(start_x, start_y)
     );
+    if (!p_open_head) {
+        fprintf(stderr, "Failed to create first space\n");
+        return NULL;
+    }
 
     // Close all open spaces until goal is reached
     ps_dir try_dir;
