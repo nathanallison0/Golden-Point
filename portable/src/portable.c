@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <errno.h>
 
 size_t portable_strlcpy(char *dest, const char *src, size_t dest_size) {
     size_t src_len = strlen(src);
