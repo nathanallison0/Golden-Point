@@ -7,6 +7,8 @@
 #include <extra.h>
 #include <stdlib.h>
 
+typedef struct anim anim;
+
 #define MF_SOLID 1
 #define MF_SHOOTABLE (1 << 1)
 

@@ -193,6 +193,7 @@ Uint8 fp_show_walls = TRUE;
 int pixel_fov_circumference;
 float radians_per_pixel;
 Uint8 fp_show_weapon = TRUE;
+Uint8 fp_show_demo = FALSE;
 
 rgb terminal_bg = {0, 0, 0};
 rgba terminal_font_color = {84, 255, 84, 255};
@@ -1328,15 +1329,17 @@ void render(void) {
         }
         #endif
         
-        if (fp_show_weapon && view == VIEW_FPS) {
+        if (fp_show_weapon) {
             // Weapon graphic
             draw_image_scale(
-                image_laserForGame,
+                image_weapon2ForGame,
                 (WINDOW_WIDTH - ((79 * WEAPON_SCALE) * WEAPON_POS_OFFSET_X)) + weapon_graphic_x,
                 (WINDOW_HEIGHT - ((142 * WEAPON_SCALE) / WEAPON_POS_OFFSET_Y)) - weapon_graphic_y,
                 WEAPON_SCALE
             );
+        }
 
+        if (fp_show_demo) {
             // Health bar
             draw_rect_rgb(HEALTH_BAR_X, HEALTH_BAR_Y, HEALTH_BAR_WIDTH, HEALTH_BAR_HEIGHT, HEALTH_BAR_BG);
             draw_rect_rgb(HEALTH_BAR_X, HEALTH_BAR_Y, player_health * HEALTH_BAR_SCALE, HEALTH_BAR_HEIGHT, HEALTH_BAR_FG);

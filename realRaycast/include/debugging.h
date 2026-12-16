@@ -3,7 +3,7 @@
 
 #include <SDL3Start.h>
 
-#define CHAR_VLS_LEN 11
+#define CHAR_VLS_LEN 12
 #define FLT_VLS_LEN 3
 
 enum {

@@ -191,16 +191,7 @@ void shot_advance(shot *s) {
         shot_destroy(s);
         
         // Deal damage to enemies and player
-        if (hit_mobj->type == MOBJ_ENEMY) {
-            __def_extra_var(enemy, hit_mobj);
-            if (extra->health > 0) {
-                extra->health -= SHOT_DAMAGE;
-                if (extra->health <= 0) {
-                    hit_mobj->sprite_index = ENEMY_DEFEATED_SPRITE;
-                    defeated_enemies++;
-                }
-            }
-        } else if (hit_mobj->type == MOBJ_SMART_ENEMY) {
+        if (hit_mobj->type == MOBJ_SMART_ENEMY) {
             smart_enemy_damage(hit_mobj, SHOT_DAMAGE);
         } else if (hit_mobj == player) {
             player_health -= SHOT_DAMAGE;

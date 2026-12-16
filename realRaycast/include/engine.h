@@ -13,6 +13,7 @@ extern Uint8 idle;
 extern int player_health;
 extern Uint8 tester;
 extern Uint8 fp_show_weapon;
+extern Uint8 fp_show_demo;
 extern Uint8 do_enemies;
 extern Uint8 defeated_enemies;
 extern Uint8 show_crosshair;

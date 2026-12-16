@@ -28,6 +28,7 @@ char_varlabel char_vls[CHAR_VLS_LEN] = {
     {"show fps", &show_fps},
     {"cap fps", &cap_fps},
     {"show weapon", &fp_show_weapon},
+    {"show demo", &fp_show_demo},
     {"aa level", &aa_level},
     {"enemies behave", &do_enemies},
     {"hide mouse", &hide_mouse},
@@ -40,6 +41,7 @@ flt_varlabel flt_vls[FLT_VLS_LEN] = {
     {"enemy range", &enemy_range},
     {"sky off", &sky_off}
 };
+
 alstring *terminal_input;
 DT_Interpreter *terminal;
 

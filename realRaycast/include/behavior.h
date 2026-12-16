@@ -3,7 +3,8 @@
 
 #include <mobj.h>
 #include <extra.h>
-#include <network.h>
+
+typedef struct mobj mobj;
 
 enum {
     MOBJ_NOTYPE,
