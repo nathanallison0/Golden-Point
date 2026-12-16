@@ -37,7 +37,7 @@ int main(int argc, char **argv) {
         if (NET_ReceiveDataFrom(buffer, sizeof(buffer) - 1, &response_len, &addr)) {
             got_response = true;
             buffer[response_len] = '\0';
-            printf("Got response from %s: %s\n", NET_AddrToString(addr), buffer);
+            printf("Got response from %s: '%s'\n", NET_AddrToString(addr), buffer);
             break;
         } else if (errno == EAGAIN) {
             #if PLATFORM_WINDOWS
