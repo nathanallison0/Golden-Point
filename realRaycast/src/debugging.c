@@ -302,11 +302,51 @@ void CMD_run(int num_args, char **args) {
     #endif
 }
 
+void CMD_connect(int argc, char **argv) {
+    if (argc > 1) {
+        DT_ConsolePrintln("err expected less than two arguments");
+        return;
+    }
+
+    if (argc == 0) {
+        if (network_dest_addr == 0) {
+            DT_ConsolePrintln("You are currently not connected");
+        } else {
+            DT_ConsolePrintf("Connected to %s\n", NET_AddrToString(network_dest_addr));
+        }
+        return;
+    }
+
+    if (!NET_StringToAddr(argv[0], &network_dest_addr)) {
+        DT_ConsolePrintln("err invalid address");
+        return;
+    }
+
+    DT_ConsolePrintf("Connected to %s: %d\n", argv[0], (int) network_dest_addr);
+}
+
+void CMD_disconnect(int argc, char **argv) {
+    if (argc != 0) {
+        DT_ConsolePrintln("Err expected no arguments");
+        return;
+    }
+
+    if (network_dest_addr == 0) {
+        DT_ConsolePrintln("You are currently not connected");
+        return;
+    }
+
+    DT_ConsolePrintf("Disconnected from %s\n", NET_AddrToString(network_dest_addr));
+    network_dest_addr = 0;
+}
+
 const DT_Command terminal_commands[] = {
     {"echo", CMD_echo},
     {"set", CMD_set},
     {"state", CMD_state},
-    {"run", CMD_run}
+    {"run", CMD_run},
+    {"connect", CMD_connect},
+    {"disconnect", CMD_disconnect}
 };
 
 char *get_terminal_input_text(void) {

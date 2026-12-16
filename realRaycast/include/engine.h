@@ -3,6 +3,7 @@
 
 #include <SDL3Start.h>
 #include <mobj.h>
+#include <network.h>
 
 extern Uint32 frames;
 extern Uint8 cap_fps;
@@ -25,6 +26,8 @@ extern Uint8 hide_mouse;
 extern float player_sensitivity;
 extern float enemy_range;
 extern float sky_off;
+
+extern NET_Addr network_dest_addr;
 
 float point_dist(float x1, float y1, float x2, float y2);
 

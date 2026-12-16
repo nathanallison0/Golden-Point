@@ -171,6 +171,7 @@ int player_health;
 
 // Networking
 mobj *networked_mobj;
+NET_Addr network_dest_addr = 0;
 
 // Player grid visual
 int grid_player_pointer_dist = 10;
@@ -565,6 +566,7 @@ void setup(void) {
     
     create_assign_player();
 
+    NET_Init();
     networked_mobj = mobj_create(MOBJ_NOTYPE, GS * 3, GS * 3, 0, 0, 10, sprite_guyForGame, MF_SHOOTABLE);
 
     // num_enemies = 5;
@@ -986,6 +988,14 @@ void update(void) {
     player->x += player_x_velocity * delta_time;
     player->y += player_y_velocity * delta_time;
 
+    // Send player position over network
+    if (network_dest_addr != 0) {
+        float data[2] = {player->x, player->y};
+        if (!NET_SendDataTo(data, sizeof(data), network_dest_addr)) {
+            perror("Failed to send current position over network");
+        }
+    }
+
     // Move shots
     shot *next;
     for (shot *s = get_shot_head(); s; s = next) {
@@ -1237,6 +1247,16 @@ void render(void) {
             free(floor_side_dists);
             floor_side_dists_len = 0;
         }
+
+        // Get positional data of other from network
+        float other_pos[2] = {0, 0};
+        size_t data_len;
+        NET_Addr addr_from = 0;
+
+        // Only take most recent data
+        while (NET_ReceiveDataFrom(other_pos, sizeof(other_pos), &data_len, &addr_from));
+        networked_mobj->x = other_pos[0];
+        networked_mobj->y = other_pos[1];
 
         #if SPRITES
         if (view == VIEW_FPS) {
@@ -1601,6 +1621,7 @@ int main() {
         }
     }
 
+    NET_Close();
     debugging_end();
     destroy_window();
     free_memory();

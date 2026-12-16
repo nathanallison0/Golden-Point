@@ -573,6 +573,7 @@ alstring *BF_WriteTextWordWrap(char *text, int font_size, int wrap_length, int *
 alstring *alstring_init(int alloc) {
     alstring* s = (alstring *) malloc(sizeof(*s));
     s->text = malloc(sizeof(char) * alloc);
+    s->text[0] = '\0';
     s->len = 1;
     s->alloc = alloc;
     return s;
@@ -605,7 +606,7 @@ void alstring_pop(alstring *str) {
 }
 
 void alstring_clear(alstring *str) {
-    str->text = realloc(str->text, sizeof(char));
+    str->text = realloc(str->text, sizeof(char) * str->alloc);
     str->text[0] = '\0';
     str->len = 1;
 }
