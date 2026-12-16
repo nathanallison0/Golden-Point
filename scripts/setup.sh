@@ -13,12 +13,12 @@
 boxArgs=0.512:0.64,-y,-5
 
 ./scripts/loadAllSprites.sh \
-laserShot:0.016,-y,-50 \
+shot:0.016,-y,-50 \
 smoke:0.064,-y,-25 \
-plant:0.0784588441 \
 boxShaded:$boxArgs \
 boxHit:$boxArgs \
-laserHit:2,0.064,-y,-50
+laserHit:2,0.064,-y,-50 \
+guyForGame:0.045
 
 echo "sprites finished"
 
