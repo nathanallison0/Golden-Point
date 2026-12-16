@@ -3,10 +3,18 @@
 set -e
 
 IMAGE_DIR="./realRaycast/graphics"
-OUTPUT="./realRaycast/imagesRaw.h"
+OUTPUT="./realRaycast/data/src/imagesRaw.c"
+MACRO_OUTPUT="./realRaycast/data/include/imagesRaw.h"
+
+echo "#ifndef _GPOINT_DATA_IMAGES_H_" > $MACRO_OUTPUT
+echo -e "#define _GPOINT_DATA_IMAGES_H_\n" >> $MACRO_OUTPUT
+echo -e "#include <images.h>\n" >> $MACRO_OUTPUT
+echo -e "extern image images[];\n" >> $MACRO_OUTPUT
+
+echo -e "#include <images.h>\n" > $OUTPUT
 
 # Declare array
-echo -e "image images[] = {\n\t#if !__VSCODE__" > $OUTPUT
+echo -e "image images[] = {\n\t#if !__VSCODE__" >> $OUTPUT
 
 macros=""
 i=0
@@ -34,4 +42,5 @@ done
 echo -e "\n\t#endif\n};" >> $OUTPUT
 
 # Add macros
-echo -e "$macros" >> $OUTPUT
+echo -e "$macros" >> $MACRO_OUTPUT
+echo "#endif" >> $MACRO_OUTPUT
