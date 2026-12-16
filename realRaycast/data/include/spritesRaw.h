@@ -5,11 +5,11 @@
 
 extern sprite sprites[];
 
-#define sprite_laserShot 0
+#define sprite_shot 0
 #define sprite_smoke 1
-#define sprite_plant 2
-#define sprite_boxShaded 3
-#define sprite_boxHit 11
+#define sprite_boxShaded 2
+#define sprite_boxHit 10
+#define sprite_guyForGame 26
 
 // loaded 27 sprites
 #endif

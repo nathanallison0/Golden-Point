@@ -6,6 +6,6 @@
 extern image images[];
 
 #define image_sky 0
-#define image_laserForGame 1
+#define image_weapon2ForGame 1
 
 #endif

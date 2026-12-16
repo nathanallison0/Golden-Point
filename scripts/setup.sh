@@ -22,5 +22,5 @@ guyForGame:0.045
 
 echo "sprites finished"
 
-./scripts/loadImages.sh sky laserForGame
+./scripts/loadImages.sh sky weapon2ForGame
 echo "images finished"

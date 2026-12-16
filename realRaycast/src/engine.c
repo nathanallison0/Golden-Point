@@ -28,16 +28,8 @@
 #include <SDL3_mixer/SDL_mixer.h>
 #endif
 
-#define SCHOOL_APPROPRIATE TRUE
-
 #define APPLY_BLUR FALSE
 Uint8 aa_level = 1;
-
-#if SCHOOL_APPROPRIATE
-#define sprite_shot sprite_laserShot
-#define image_weapon2ForGame image_laserForGame
-#define sprite_guyForGame sprite_guyForGameLaser
-#endif
 
 #define WALL_TEXTURES TRUE
 #define FLOOR_TEXTURES TRUE
@@ -571,7 +563,7 @@ void setup(void) {
     num_enemies = 5;
     reset_enemies();
     
-    mobj_create(MOBJ_NOTYPE, 16 * GS, 12 * GS, 0, 0, 0, sprite_plant, 0);
+    //mobj_create(MOBJ_NOTYPE, 16 * GS, 12 * GS, 0, 0, 0, sprite_plant, 0);
 }
 
 #define key(x) SDL_SCANCODE_##x

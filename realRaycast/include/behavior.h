@@ -8,7 +8,7 @@
 typedef struct mobj mobj;
 typedef Uint8 mobj_type;
 
-#define ENEMY_DEFEATED_SPRITE sprite_plant
+#define ENEMY_DEFEATED_SPRITE sprite_smoke
 
 enum {
     SES_WATCH,
