@@ -7,17 +7,6 @@
 #include <extra.h>
 #include <stdlib.h>
 
-typedef struct anim anim;
-
-enum {
-    MOBJ_NOTYPE,
-    MOBJ_PARTICLE,
-    MOBJ_ENEMY,
-    MOBJ_SMART_ENEMY,
-    NUM_MOBJ_TYPES
-};
-typedef Uint8 mobj_type;
-
 #define MF_SOLID 1
 #define MF_SHOOTABLE (1 << 1)
 

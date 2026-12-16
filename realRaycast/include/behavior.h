@@ -1,14 +1,17 @@
 #ifndef _GPOINT_BEHAVIOR_H_
 #define _GPOINT_BEHAVIOR_H_
 
-#include <SDL3Start.h>
 #include <mobj.h>
 #include <extra.h>
+#include <network.h>
 
-typedef struct mobj mobj;
+enum {
+    MOBJ_NOTYPE,
+    MOBJ_PARTICLE,
+    MOBJ_SMART_ENEMY,
+    NUM_MOBJ_TYPES
+};
 typedef Uint8 mobj_type;
-
-#define ENEMY_DEFEATED_SPRITE sprite_plant
 
 enum {
     SES_WATCH,
@@ -26,12 +29,6 @@ extra (
     float x_vel;
     float y_vel;
     float z_vel;
-);
-
-extra (
-    enemy,
-    float neutral_angle;
-    int health;
 );
 
 extra (

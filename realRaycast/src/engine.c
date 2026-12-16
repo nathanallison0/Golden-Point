@@ -20,6 +20,7 @@
 #include <pathfind.h>
 #include <BasicFont.h>
 #include <portable.h>
+#include <network.h>
 
 // Web integration
 #if __EMSCRIPTEN__
@@ -28,16 +29,8 @@
 #include <SDL3_mixer/SDL_mixer.h>
 #endif
 
-#define SCHOOL_APPROPRIATE TRUE
-
 #define APPLY_BLUR FALSE
 Uint8 aa_level = 1;
-
-#if SCHOOL_APPROPRIATE
-#define sprite_shot sprite_laserShot
-#define image_weapon2ForGame image_laserForGame
-#define sprite_guyForGame sprite_guyForGameLaser
-#endif
 
 #define WALL_TEXTURES TRUE
 #define FLOOR_TEXTURES TRUE
@@ -175,6 +168,9 @@ int player_health;
 #define KEY_OPEN_DOOR E
 #define OPEN_DOOR_DIST (GRID_SPACING * 2.5f)
 #define DOOR_SPEED 100
+
+// Networking
+mobj *networked_mobj;
 
 // Player grid visual
 int grid_player_pointer_dist = 10;
@@ -568,10 +564,12 @@ void setup(void) {
     
     create_assign_player();
 
-    num_enemies = 5;
-    reset_enemies();
+    networked_mobj = mobj_create(MOBJ_NOTYPE, GS * 3, GS * 3, 0, 0, 5, sprite_guyForGame, MF_SHOOTABLE);
+
+    // num_enemies = 5;
+    // reset_enemies();
     
-    mobj_create(MOBJ_NOTYPE, 16 * GS, 12 * GS, 0, 0, 0, sprite_plant, 0);
+    //mobj_create(MOBJ_NOTYPE, 16 * GS, 12 * GS, 0, 0, 0, sprite_plant, 0);
 }
 
 #define key(x) SDL_SCANCODE_##x
@@ -1333,7 +1331,7 @@ void render(void) {
         if (fp_show_weapon && view == VIEW_FPS) {
             // Weapon graphic
             draw_image_scale(
-                image_weapon2ForGame,
+                image_laserForGame,
                 (WINDOW_WIDTH - ((79 * WEAPON_SCALE) * WEAPON_POS_OFFSET_X)) + weapon_graphic_x,
                 (WINDOW_HEIGHT - ((142 * WEAPON_SCALE) / WEAPON_POS_OFFSET_Y)) - weapon_graphic_y,
                 WEAPON_SCALE

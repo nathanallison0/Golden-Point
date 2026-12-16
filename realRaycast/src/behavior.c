@@ -8,25 +8,6 @@
 #include <shot.h>
 #include <pathfind.h>
 
-bool mobj_turn_towards(mobj *o, float target_angle, float speed) {
-    float angle_diff = target_angle - o->angle;
-    fix_angle_180(angle_diff);
-
-    float delta = speed * delta_time;
-    
-    char success;
-    if (fabsf(angle_diff) <= delta) {
-        o->angle = target_angle;
-        success = TRUE;
-    } else {
-        o->angle += (angle_diff < 0 ? -delta : delta);
-        success = FALSE;
-    }
-
-    fix_angle_180(o->angle);
-    return success;
-}
-
 bool mobj_can_goto(mobj *o, float x, float y) {
     // Raycast from opposite corners to ensure path is open for the mobj's radius
     float angle = get_angle_to(o->x, o->y, x, y);
@@ -106,57 +87,6 @@ void particle_behave(mobj *particle) {
     particle->x += extra->x_vel * delta_time;
     particle->y += extra->y_vel * delta_time;
     particle->z += extra->z_vel * delta_time;
-}
-
-// Enemy
-#define ENEMY_RADIUS 20 //10
-#define ENEMY_HEALTH 20
-#define ENEMY_START_SPRITE sprite_boxShaded
-void enemy_init(float x, float y, float z, float angle) {
-    mobj *enemy = mobj_create(MOBJ_ENEMY, x, y, z, angle, ENEMY_RADIUS, ENEMY_START_SPRITE, MF_SHOOTABLE);
-    __def_extra(enemy);
-    extra->health = ENEMY_HEALTH;
-    extra->neutral_angle = angle;
-}
-
-#define ENEMY_TURN_SPEED PI
-#define ENEMY_SHOT_Z_OFF (GRID_SPACING / 4)
-#define ENEMY_ATTACK_DELAY 30
-void enemy_behave(mobj *enemy) {
-    if (!do_enemies) {
-        return;
-    }
-
-    __def_extra(enemy);
-
-    // If we are defeated, don't do anything
-    if (extra->health <= 0) {
-        return;
-    }
-
-    // If the player is within range and can be seen, turn towards player
-    // Otherwise, turn towards neutral position
-    float target_angle;
-    raycast_info v;
-    char turning_towards_player = 
-        point_dist(enemy->x, enemy->y, player->x, player->y) <= enemy_range &&
-        raycast_to_mobj(enemy, player, &v) == RAY_SUCCESS;
-    
-    if (turning_towards_player) {
-        target_angle = get_angle_to_player(enemy->x, enemy->y);
-    } else {
-        target_angle = extra->neutral_angle;
-    }
-
-    // If we are facing the player, attack
-    if (
-        mobj_turn_towards(enemy, target_angle, ENEMY_TURN_SPEED) &&
-        turning_towards_player &&
-        frames % ENEMY_ATTACK_DELAY == 0
-    ) {
-        shot_create(enemy->x, enemy->y, enemy->z + ENEMY_SHOT_Z_OFF, enemy->angle, enemy);
-        sound_play_pos_mobj(sound_laser, 1.0f, enemy);
-    }
 }
 
 // Smart enemy
@@ -567,7 +497,6 @@ void smart_enemy_damage(mobj *smart_enemy, int damage) {
 mobj_behavior mobj_behaviors[NUM_MOBJ_TYPES] = {
     NULL, // notype
     particle_behave,
-    enemy_behave,
     smart_enemy_behave
 };
 
@@ -578,7 +507,6 @@ mobj_behavior get_mobj_behavior(mobj_type type) {
 unsigned long mobj_extra_sizes[NUM_MOBJ_TYPES] = {
     0, // notype
     sizeof(particle_extra),
-    sizeof(enemy_extra),
     sizeof(smart_enemy_extra)
 };
 
