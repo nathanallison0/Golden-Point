@@ -1,8 +1,11 @@
 #include <network.h>
 #include <stdio.h>
 #include <string.h>
+#include <errno.h>
 #if PLATFORM_WINDOWS
 #include <winsock2.h>
+#else
+#include <unistd.h>
 #endif
 
 int main(int argc, char **argv) {

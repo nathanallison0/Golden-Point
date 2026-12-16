@@ -1,6 +1,8 @@
 #include <network.h>
 #include <stdlib.h>
 #include <platform.h>
+#include <string.h>
+#include <stdio.h>
 
 #if PLATFORM_WINDOWS
 #include <winsock2.h>
@@ -8,6 +10,8 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <fcntl.h>
+#include <unistd.h>
+#include <arpa/inet.h>
 #endif
 
 #define PORT 30002
