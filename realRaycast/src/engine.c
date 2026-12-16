@@ -565,7 +565,7 @@ void setup(void) {
     
     create_assign_player();
 
-    networked_mobj = mobj_create(MOBJ_NOTYPE, GS * 3, GS * 3, 0, 0, 5, sprite_guyForGame, MF_SHOOTABLE);
+    networked_mobj = mobj_create(MOBJ_NOTYPE, GS * 3, GS * 3, 0, 0, 10, sprite_guyForGame, MF_SHOOTABLE);
 
     // num_enemies = 5;
     // reset_enemies();

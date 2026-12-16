@@ -18,7 +18,7 @@ smoke:0.064,-y,-25 \
 boxShaded:$boxArgs \
 boxHit:$boxArgs \
 laserHit:2,0.064,-y,-50 \
-guyForGame:0.045
+guyForGame:0.12
 
 echo "sprites finished"
 
