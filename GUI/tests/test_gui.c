@@ -3,8 +3,12 @@
 #include <gui.h>
 #include <common.h>
 #include <stdio.h>
+#define SDL_MAIN_USE_CALLBACKS
+#include <SDL3/SDL_main.h>
 
 GUI_Element *root;
+int words_shown;
+char sentence[] = "Lorem ipsum dolor sit amet consectetur adipiscing elit quisque faucibus ex sapien vitae pellentesque sem placerat in id cursus mi.";
 
 void render(void) {
     clear_renderer();
@@ -19,7 +23,8 @@ bool prev_state[SDL_SCANCODE_COUNT];
 #define key(k) SDL_SCANCODE_ ## k
 #define pressed(k) state[key(k)]
 #define just_pressed(k) state[key(k)] && !prev_state[key(k)]
-int main() {
+
+SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
     state = SDL_GetKeyboardState(NULL);
 
     #define text_pad pad(10)
@@ -40,9 +45,8 @@ int main() {
         .padding_left = text_pad
     };
 
-    char sentence[] = "Lorem ipsum dolor sit amet consectetur adipiscing elit quisque faucibus ex sapien vitae pellentesque sem placerat in id cursus mi.";
     #define NUM_WORDS 20
-    int words_shown = NUM_WORDS;
+    words_shown = NUM_WORDS;
     GUI_Element *text_element1 = GUI_CreateElementText(
         &text_style,
         &(GUI_EText) {
@@ -51,6 +55,7 @@ int main() {
             .text = sentence
         }
     );
+    *appstate = text_element1;
 
     GUI_Element *text_element2 = GUI_CreateElementText(
         &text_style,
@@ -149,58 +154,71 @@ int main() {
     set_window_resizable(true);
 
     render();
+    return SDL_APP_CONTINUE;
+}
 
-    SDL_Event event;
-    bool running = true;
-    while (running) {
-        SDL_Delay(10);
+bool changed = false;
 
-        bool changed = false;
-        while (SDL_PollEvent(&event)) {
-            switch (event.type) {
-                case SDL_EVENT_WINDOW_RESIZED: {
-                    resize_window();
-                    int width, height;
-                    get_window_size(&width, &height);
-                    set_total_width(root, width);
-                    set_total_height(root, height);
-                    changed = true;
-                    break;
-                }
-                case SDL_EVENT_QUIT:
-                    running = false;
-                    break;
-            }
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
+    switch (event->type) {
+        case SDL_EVENT_WINDOW_RESIZED: {
+            resize_window();
+            int width, height;
+            get_window_size(&width, &height);
+            set_total_width(root, width);
+            set_total_height(root, height);
+            changed = true;
+            break;
         }
+        case SDL_EVENT_QUIT:
+            return SDL_APP_SUCCESS;
+    }
 
-        if (pressed(ESCAPE)) {
-            running = false;
-        }
+    return SDL_APP_CONTINUE;
+}
 
-        if (just_pressed(EQUALS)) {
-            if (words_shown < NUM_WORDS) {
-                *strchr(sentence, '\0') = ' ';
-                words_shown++;
-                changed = true;
-            }
-        }
+SDL_AppResult process_input(void) {
+    if (pressed(ESCAPE)) {
+        return SDL_APP_SUCCESS;
+    }
 
-        if (just_pressed(MINUS)) {
-            if (words_shown > 1) {
-                *strrchr(sentence, ' ') = '\0';
-                words_shown--;
-                changed = true;
-            }
-        }
-
-        memcpy(prev_state, state, sizeof(prev_state));
-
-        if (changed) {
-            GUI_UpdateElement(text_element1);
-            render();
+    if (just_pressed(EQUALS)) {
+        if (words_shown < NUM_WORDS) {
+            *strchr(sentence, '\0') = ' ';
+            words_shown++;
+            changed = true;
         }
     }
 
+    if (just_pressed(MINUS)) {
+        if (words_shown > 1) {
+            *strrchr(sentence, ' ') = '\0';
+            words_shown--;
+            changed = true;
+        }
+    }
+
+    memcpy(prev_state, state, sizeof(prev_state));
+    
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate) {
+    if (process_input() == SDL_APP_SUCCESS) {
+        return SDL_APP_SUCCESS;
+    }
+
+    SDL_Delay(10);
+
+    if (changed) {
+        GUI_UpdateElement(appstate);
+        render();
+    }
+
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult result) {
     destroy_window();
     GUI_DestroyElement(root);
 }

@@ -22,6 +22,9 @@
 #include <portable.h>
 #include <network.h>
 
+#define SDL_MAIN_USE_CALLBACKS
+#include <SDL3/SDL_main.h>
+
 // Web integration
 #if __EMSCRIPTEN__
 #include <emscripten.h>
@@ -39,10 +42,8 @@ Uint8 aa_level = 1;
 
 typedef struct {
     float x, y;
-    char left, right;
+    bool left, right;
 } mouse_s;
-
-bool game_is_running;
 
 // User Input Variables
 int shift_pressed = FALSE;
@@ -541,10 +542,21 @@ void push_player_right(float force) {
 }
 
 const bool *state;
-void setup(void) {
-    srand(time(NULL));
+SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
+    printf("Start\n");
 
+    if (!initialize_window(SDL_INIT_VIDEO | SDL_INIT_AUDIO, "Raycasting", WINDOW_WIDTH, WINDOW_HEIGHT)) {
+        return SDL_APP_FAILURE;
+    }
+    set_window_resizable(true);
+
+    srand(time(NULL));
+    init_debugging();
     init_sound();
+
+    if (!NET_Init()) {
+        return SDL_APP_FAILURE;
+    }
 
     // Initialize keyboard state
     state = SDL_GetKeyboardState(NULL);
@@ -566,70 +578,85 @@ void setup(void) {
     
     create_assign_player();
 
-    NET_Init();
     networked_mobj = mobj_create(MOBJ_NOTYPE, GS * 3, GS * 3, 0, 0, 10, sprite_guyForGame, MF_SHOOTABLE);
 
     // num_enemies = 5;
     // reset_enemies();
     
     //mobj_create(MOBJ_NOTYPE, 16 * GS, 12 * GS, 0, 0, 0, sprite_plant, 0);
+
+    return SDL_APP_CONTINUE;
 }
 
 #define key(x) SDL_SCANCODE_##x
 bool prev_state[SDL_SCANCODE_COUNT];
 #define key_pressed(k) state[key(k)]
 #define key_just_pressed(k) (state[key(k)] && !prev_state[key(k)])
+char key = 0;
+bool had_mouse_motion = false;
+bool registered_frame_click = false;
+bool one_frame_click = false;
 
-void process_input(void) {
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
+    switch (event->type) {
+        case SDL_EVENT_QUIT:
+            return SDL_APP_SUCCESS;
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            if (event->button.button == SDL_BUTTON_LEFT) {
+                if (registered_frame_click) {
+                    one_frame_click = true;
+                } else {
+                    mouse.left = false;
+                }
+            }
+            break;
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            if (event->button.button == SDL_BUTTON_LEFT) {
+                mouse.left = true;
+                registered_frame_click = true;
+            }
+            break;
+        case SDL_EVENT_MOUSE_WHEEL:
+            if (view == VIEW_GRID) {
+                zoom_grid_cam_center(-event->wheel.y * grid_cam_zoom_incr);
+            }
+            break;
+        case SDL_EVENT_MOUSE_MOTION:
+            had_mouse_motion = true;
+            mouse.x = event->motion.x;
+            mouse.y = event->motion.y;
+
+            grid_mouse_x = grid_cam_x + (event->motion.x / grid_cam_zoom);
+            grid_mouse_y = grid_cam_y + (event->motion.y / grid_cam_zoom);
+
+            if (prev_mouse.x != -1 && prev_mouse.y != -1 && mouse.left) {
+                grid_cam_x -= (mouse.x - prev_mouse.x) / grid_cam_zoom;
+                grid_cam_y -= (mouse.y - prev_mouse.y) / grid_cam_zoom;
+            }
+            break;
+        case SDL_EVENT_KEY_DOWN:
+            key = event->key.key;
+            break;
+    }
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult process_input(void) {
     vertical_input = 0;
     horizontal_input = 0;
     rotation_input = 0;
-    prev_mouse = mouse;
 
     // Reset mouse pos to center if we are in mouse control cam mode
-    if (mouse_focused() && !fps_free_mouse) {
+    if (!had_mouse_motion && !fps_free_mouse) {
         mouse.x = WINDOW_WIDTH / 2;
-    }
-
-    SDL_Event event;
-    char key = 0;
-    while (SDL_PollEvent(&event)) {
-        switch (event.type) {
-            case SDL_EVENT_QUIT:
-                game_is_running = FALSE;
-                break;
-            case SDL_EVENT_MOUSE_BUTTON_UP:
-                if (event.button.button == SDL_BUTTON_LEFT) mouse.left = FALSE;
-                break;
-            case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                if (event.button.button == SDL_BUTTON_LEFT) mouse.left = TRUE;
-                break;
-            case SDL_EVENT_MOUSE_WHEEL:
-                if (view == VIEW_GRID) {
-                    zoom_grid_cam_center(-event.wheel.y * grid_cam_zoom_incr);
-                }
-                break;
-            case SDL_EVENT_MOUSE_MOTION:
-                mouse.x = event.motion.x;
-                mouse.y = event.motion.y;
-
-                grid_mouse_x = grid_cam_x + (event.motion.x / grid_cam_zoom);
-                grid_mouse_y = grid_cam_y + (event.motion.y / grid_cam_zoom);
-
-                if (prev_mouse.x != -1 && prev_mouse.y != -1 && mouse.left) {
-                    grid_cam_x -= (mouse.x - prev_mouse.x) / grid_cam_zoom;
-                    grid_cam_y -= (mouse.y - prev_mouse.y) / grid_cam_zoom;
-                }
-                break;
-            case SDL_EVENT_KEY_DOWN:
-                key = event.key.key;
-                break;
-        }
     }
 
     shift_pressed = key_pressed(LSHIFT) || key_pressed(RSHIFT);
 
-    if (state[SDL_SCANCODE_ESCAPE]) game_is_running = FALSE;
+    if (state[SDL_SCANCODE_ESCAPE]) {
+        return SDL_APP_SUCCESS;
+    }
     if (key_just_pressed(0)) paused = !paused;
 
     if (key_just_pressed(SLASH)) {
@@ -779,6 +806,11 @@ void process_input(void) {
     }
 
     memcpy(prev_state, state, sizeof(prev_state));
+    key = 0;
+    had_mouse_motion = false;
+    registered_frame_click = false;
+
+    return SDL_APP_CONTINUE;
 }
 
 int last_frame_time = 0;
@@ -1021,6 +1053,13 @@ void update(void) {
     weapon_cycle_progress += player_velocity * WEAPON_GRAPHIC_CYCLE_SPEED_FACTOR * delta_time;
     if (weapon_cycle_progress >= WEAPON_GRAPHIC_CYCLE_LENGTH) {
         weapon_cycle_progress -= WEAPON_GRAPHIC_CYCLE_LENGTH;
+    }
+
+    prev_mouse = mouse;
+
+    if (one_frame_click) {
+        mouse.left = false;
+        one_frame_click = false;
     }
 
     frames++;
@@ -1574,7 +1613,20 @@ void render(void) {
     present_window();
 }
 
-void free_memory(void) {
+SDL_AppResult SDL_AppIterate(void *appstate) {
+    if (process_input() == SDL_APP_SUCCESS) {
+        return SDL_APP_SUCCESS;
+    }
+    update();
+    render();
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult result) {
+    NET_Close();
+    debugging_end();
+    destroy_window();
+    
     mobj_destroy_all();
     shot_destroy_all();
 }
@@ -1600,31 +1652,6 @@ int main() {
     debugging_end();
     destroy_window();
     destroy_array_window();
-    free_memory();
-
-    return 0;
-}
-#else
-int main() {
-    printf("Start\n");
-
-    game_is_running = initialize_window(SDL_INIT_VIDEO | SDL_INIT_AUDIO, "Raycasting", WINDOW_WIDTH, WINDOW_HEIGHT);
-    set_window_resizable(true);
-
-    setup();
-    init_debugging();
-
-    while (game_is_running) {
-        process_input();
-        update();
-        if (!paused) {
-            render();
-        }
-    }
-
-    NET_Close();
-    debugging_end();
-    destroy_window();
     free_memory();
 
     return 0;
