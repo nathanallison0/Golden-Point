@@ -1,7 +1,7 @@
 #define WINDOW_WIDTH (800)
 #define WINDOW_HEIGHT (450)
-#include "../include/gui.h"
-#include "../include/common.h"
+#include <gui.h>
+#include <common.h>
 #include <stdio.h>
 
 GUI_Element *root;
@@ -146,6 +146,8 @@ int main() {
         GUI_DestroyElement(root);
     }
 
+    set_window_resizable(true);
+
     render();
 
     SDL_Event event;
@@ -156,6 +158,15 @@ int main() {
         bool changed = false;
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
+                case SDL_EVENT_WINDOW_RESIZED: {
+                    resize_window();
+                    int width, height;
+                    get_window_size(&width, &height);
+                    set_total_width(root, width);
+                    set_total_height(root, height);
+                    changed = true;
+                    break;
+                }
                 case SDL_EVENT_QUIT:
                     running = false;
                     break;

@@ -1,11 +1,11 @@
-#include "../include/element.h"
-#include "../include/update.h"
-#include "../include/common.h"
+#include <element.h>
+#include <update.h>
+#include <common.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
-#include "../../../SDL/start/include/SDL3Start.h"
+#include <SDL3Start.h>
 
 const char *type_names[GUI_NUM_ETYPES] = {
     "NONE",

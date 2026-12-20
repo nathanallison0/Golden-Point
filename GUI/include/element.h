@@ -1,8 +1,8 @@
 #ifndef _GPOINT_GUI_ELEMENTS_H_
 #define _GPOINT_GUI_ELEMENTS_H_
 
-#include "../../../SDL/start/include/SDL3Start.h"
-#include "../../BasicFont/include/BasicFont.h"
+#include <SDL3Start.h>
+#include <BasicFont.h>
 
 enum {
     GUI_CENTERX_LEFT,

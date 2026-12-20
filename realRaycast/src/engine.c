@@ -1609,6 +1609,7 @@ int main() {
     printf("Start\n");
 
     game_is_running = initialize_window(SDL_INIT_VIDEO | SDL_INIT_AUDIO, "Raycasting", WINDOW_WIDTH, WINDOW_HEIGHT);
+    set_window_resizable(true);
 
     setup();
     init_debugging();

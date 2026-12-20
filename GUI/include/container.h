@@ -1,7 +1,7 @@
 #ifndef _GPOINT_GUI_CONTAINTER_H_
 #define _GPOINT_GUI_CONTAINTER_H_
 
-#include "element.h"
+#include <element.h>
 
 /**
  * Adds an element to a container at the first position.

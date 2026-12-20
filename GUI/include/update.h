@@ -1,7 +1,7 @@
 #ifndef _GPOINT_GUI_UPDATE_H_
 #define _GPOINT_GUI_UPDATE_H_
 
-#include "element.h"
+#include <element.h>
 
 /**
  * Updates an element to match changes to its content without
